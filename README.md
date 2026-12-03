@@ -14,25 +14,46 @@ automatic documentation-auditing feature.
 - `evals/onboarding/eval.yaml` stages those files in a disposable workspace and
   defines the task and checks.
 
+## How Evals fits together
+
+[GitHub Copilot Evals](https://github.com/github/evals) is a plugin. You use it
+from a Copilot host, and it runs evals with a local runner:
+
+| Part | What it is | Needed for this demo |
+|---|---|---|
+| Copilot host | Where you work with Evals: the **GitHub Copilot app** or **Copilot CLI** (VS Code also works) | One of them |
+| `/eval` commands | Slash commands such as `/eval run` and `/eval compare` | Yes, in the app or CLI |
+| Evals Canvas | The plugin's visual side panel for browsing evals and reading saved results. The Canvas screenshots below come from it | Optional |
+| GitHub Copilot CLI 1.0.85 or later | Runs the `new-hire` custom agent during an eval, even when you start the run from the app | Yes |
+| Vally CLI (`@microsoft/vally-cli` 0.21.0 or later) | The eval runner that executes `eval.yaml` | Yes |
+| Node.js 24 or later and Git | Run the plugin and runner and isolate each run | Yes |
+
+So you do not have to work in a terminal, but Copilot CLI and the runner must
+be installed. The Vally dashboard screenshots come from the runner's own
+`vally serve` view; see [Run from a terminal](#run-from-a-terminal).
+
 ## Prepare
 
 1. Install Node.js 24 or later, Git, and GitHub Copilot CLI; sign in to Copilot.
 2. Install the [Copilot Evals plugin](https://github.com/github/evals#install)
-   in the Copilot app or CLI. In the app, open **Customize**, add the
-   `github/evals` marketplace, and install the Evals plugin. In the CLI:
+   in the host you want to use:
+   - **Copilot app:** open **Customize**, add the `github/evals` marketplace,
+     and install the Evals plugin.
+   - **Copilot CLI:**
 
-   ```sh
-   copilot plugin marketplace add github/evals
-   copilot plugin install eval@github-copilot-evals
-   ```
+     ```sh
+     copilot plugin marketplace add github/evals
+     copilot plugin install eval@github-copilot-evals
+     ```
 
-3. Open this folder in the app or CLI and trust it if prompted. For CLI slash
-   commands, enable experimental mode inside the conversation with
-   `/settings experimental on`. Use the Evals Canvas **Settings > Advanced >
-   Install eval runner** if the runner is missing.
+3. Open this folder in the app or CLI and trust it if prompted. In Copilot CLI,
+   the `/eval` commands and Evals Canvas need experimental mode: enter
+   `/settings experimental on` in the conversation.
+4. If the runner is missing, open the Evals Canvas and choose **Settings >
+   Advanced > Install eval runner**.
 
-The Evals Canvas lists `onboarding-docs` with its agent task, run settings and
-four checks:
+In the Evals Canvas, open **Evals > onboarding-docs** to see the eval's agent
+task, run settings and four checks:
 
 ![Evals Canvas overview of the onboarding-docs eval: the follow-onboarding stimulus with 1 instruction and 4 checks, the staged files and the execution defaults](docs/images/evals-overview.png)
 
@@ -44,7 +65,7 @@ files and one instruction, its conversation is recorded, and the four checks
 
 ## Run the demo
 
-1. **Baseline.** In Copilot, enter `/eval run` and select
+1. **Baseline.** In the Copilot app or CLI, enter `/eval run` and select
    `evals/onboarding/eval.yaml`. Review the disclosed commands, grader effects,
    and costs before approving. Inspect the saved report and trace. The expected
    result is a passing run.
