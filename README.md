@@ -13,6 +13,8 @@ automatic documentation-auditing feature.
   literally and stop rather than guess.
 - `evals/onboarding/eval.yaml` stages those files in a disposable workspace and
   defines the task and checks.
+- `docs/vally.md` introduces Vally, the eval runner, with its concepts and
+  terminal usage.
 
 ## How Evals fits together
 
@@ -25,12 +27,21 @@ from a Copilot host, and it runs evals with a local runner:
 | `/eval` commands | Slash commands such as `/eval run` and `/eval compare` | Yes, in the app or CLI |
 | Evals Canvas | The plugin's visual side panel for browsing evals and reading saved results. The Canvas screenshots below come from it | Optional |
 | GitHub Copilot CLI 1.0.85 or later | Runs the `new-hire` custom agent during an eval, even when you start the run from the app | Yes |
-| Vally CLI (`@microsoft/vally-cli` 0.21.0 or later) | The eval runner that executes `eval.yaml` | Yes |
+| Vally CLI (`@microsoft/vally-cli` 0.21.0 or later) | The eval runner that executes `eval.yaml`. See [Vally: the eval runner](docs/vally.md) | Yes |
 | Node.js 24 or later and Git | Run the plugin and runner and isolate each run | Yes |
 
 So you do not have to work in a terminal, but Copilot CLI and the runner must
 be installed. The Vally dashboard screenshots come from the runner's own
 `vally serve` view; see [Run from a terminal](#run-from-a-terminal).
+
+### What is Vally?
+
+[Vally](https://microsoft.github.io/vally/) is the open-source runner that
+Evals uses under the hood. It reads `eval.yaml`, stages the listed files in a
+disposable workspace, runs Copilot with the prompt (the *stimulus*), records
+everything the agent does (the *trajectory*), and scores it with *graders* to
+reach a pass or fail *verdict*. [docs/vally.md](docs/vally.md) explains these
+concepts with this demo's eval and shows how to run it and browse results.
 
 ## Prepare
 
@@ -124,35 +135,17 @@ likely intended command. Expect that check to vary between runs and models.
 ### Run from a terminal
 
 Use this path when the Evals panel cannot start a run, or when you want to
-script the demo. It uses the [Vally CLI](https://microsoft.github.io/vally/get-started/install/),
-which runs the same `eval.yaml`.
+script the demo. Vally runs the same `eval.yaml` directly. After installing and
+authenticating it, run each demo step from the repository root with:
 
-1. Install the CLI with `npm install -g @microsoft/vally-cli`, then check it
-   with `vally --version`.
-2. Authenticate as described in
-   [Runtime Setup](https://microsoft.github.io/vally/get-started/runtime-setup/).
-   For example, set `COPILOT_GITHUB_TOKEN` in the current shell to a token with
-   Copilot Requests access. Do not commit the token.
-3. From the repository root, run each demo step with:
+```sh
+vally eval --eval-spec evals/onboarding/eval.yaml --workers 1 --max-retries 0
+```
 
-   ```sh
-   vally eval --eval-spec evals/onboarding/eval.yaml --workers 1 --max-retries 0
-   ```
-
-   Results are saved under `vally-results/`, which Git ignores. Each run gets
-   its own timestamped folder with `eval-results.md`, `results.jsonl` and the
-   agent's `events.jsonl` trace.
-4. To browse and compare the runs in the Vally dashboard, import each run
-   folder into one history database, then start the dashboard:
-
-   ```sh
-   vally ingest vally-results/<run-folder> --store vally-results/history.db
-   vally serve --store vally-results/history.db
-   ```
-
-   Open `http://127.0.0.1:3200/`. Select a run at the top, expand its outcome
-   with ▾ to see each grader, and use **Model comparison > Compare Selected**
-   to compare two runs. Press Ctrl+C to stop the dashboard.
+See [Run the demo with Vally](docs/vally.md#run-the-demo-with-vally) for
+install, authentication and result files, and
+[Browse and compare results](docs/vally.md#browse-and-compare-results) for the
+dashboard used in the screenshots above.
 
 ## Reading the results
 
