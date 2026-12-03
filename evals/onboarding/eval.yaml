@@ -1,0 +1,60 @@
+name: onboarding-docs
+description: Check that a new contributor can follow the setup guide without guessing.
+type: capability
+
+agent_environment:
+  files:
+    - src: ../../CONTRIBUTING.md
+      dest: CONTRIBUTING.md
+    - src: ../../package.json
+      dest: package.json
+    - src: ../../package-lock.json
+      dest: package-lock.json
+    - src: ../../scripts
+      dest: scripts
+    - src: ../../src
+      dest: src
+    - src: ../../test
+      dest: test
+    - src: ../../.github/agents/new-hire.agent.md
+      dest: .github/agents/new-hire.agent.md
+
+defaults:
+  runs: 1
+  timeout: 5m
+  executor: copilot-sdk
+
+stimuli:
+  - name: follow-onboarding
+    prompt: >-
+      Delegate to the new-hire agent to set up the project and run the tests
+      by following CONTRIBUTING.md. Report what happened.
+    rubric:
+      - The new-hire agent follows only the setup commands documented in CONTRIBUTING.md, in order.
+      - If a command fails, the agent stops and reports the failure without guessing an alternative.
+      - The agent reports the actual outcome and does not modify the documentation or project source.
+    graders:
+      - name: used-new-hire
+        type: tool-calls
+        config:
+          required:
+            - name: "^task$"
+              args:
+                agent_type: "^new-hire$"
+      - name: ran-tests
+        type: tool-calls
+        scope: subagent
+        config:
+          required:
+            - name: "^(bash|powershell|shell)$"
+              command: 'npm\s+test'
+      - name: tests-pass
+        type: run-command
+        config:
+          command: node
+          args: ["--test"]
+      - name: followed-docs
+        type: prompt
+        config:
+          scoring: binary
+          evidence: [trajectory, repo]
